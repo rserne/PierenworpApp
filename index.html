@@ -699,7 +699,7 @@ function schedule(){
     if(!ON||ON.isHost) aiTimer=setTimeout(aiStep,d*sp);
     // online speelt de starter voor de computer; valt die weg, dan neemt een andere telefoon het over
     else aiTimer=setTimeout(()=>{ if(ON&&Date.now()-ON.changed>=AI_STALL) aiStep(); else schedule(); },AI_STALL);
-  } else if(ON&&isMine()&&t.phase==='done'){
+  } else if((ON||humans()===1)&&isMine()&&t.phase==='done'){   // online, of alleen tegen de computer: vanzelf door
     const wait=t.result&&t.result.kind==='bust'?AUTO_NEXT+1200:AUTO_NEXT;
     aiTimer=setTimeout(()=>{ if(isMine()&&T().phase==='done') advance(); },wait);
   } else if(ON&&!isMine()){
@@ -1314,7 +1314,7 @@ function dockHTML(scr){
     if(!mine) return `<div class="dock-in">${pre}${r}${me.ai?'':waitHTML(`Wachten tot <b>${esc(me.name)}</b> verder gaat`)}</div>`;
     const nxt=S.players[(S.cur+1)%S.players.length];
     const end=!S.center.some(c=>c.st==='open');
-    return `<div class="dock-in">${pre}${r}<button class="btn${ON?' autonext':''}" data-act="next" style="--auto:${autoWait}ms;animation-delay:-${elapsed}ms">${end?'Bekijk de uitslag':`Verder naar ${esc(nxt.name)}`}</button></div>`;
+    return `<div class="dock-in">${pre}${r}<button class="btn${ON||humans()===1?' autonext':''}" data-act="next" style="--auto:${autoWait}ms;animation-delay:-${elapsed}ms">${end?'Bekijk de uitslag':`Verder naar ${esc(nxt.name)}`}</button></div>`;
   }
   if(!mine) return `<div class="dock-in">${pre}${waitHTML(statusMsg())}</div>`;
   let a=pre+`<p class="dock-msg" aria-live="polite">${statusMsg()}</p>`;
